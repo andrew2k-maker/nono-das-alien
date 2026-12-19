@@ -528,6 +528,16 @@ header {
 .map-rocket-bar .part-chip{font-size:28px;text-align:center;background:rgba(0,0,0,.3);border-radius:12px;padding:5px 0}
 .map-rocket-bar .part-chip.now{font-size:34px}
 #combo-badge{top:12px}
+
+/* Combo mini, Raketen-Leiste schlank */
+#combo-badge{top:8px;left:10px;transform:scale(0);font-size:16px;padding:3px 11px;border-radius:16px;box-shadow:0 3px 10px rgba(244,67,54,.6)}
+#combo-badge.show{transform:scale(1)}
+.map-rocket-bar{padding:4px 8px;margin-bottom:8px;flex-wrap:nowrap}
+.map-rocket-bar .scene-nono svg{width:36px;height:36px}
+.map-rocket-bar .scene-rocket{font-size:32px}
+.map-rocket-bar .parts-row{display:flex;gap:4px;flex:1;justify-content:center}
+.map-rocket-bar .part-chip{font-size:19px;padding:3px 5px;border-radius:9px}
+.map-rocket-bar .part-chip.now{font-size:24px}
 </style>
 </head>
 <body>
@@ -1547,6 +1557,13 @@ function parentReset() {
   if (confirm("Eltern-Bereich: Fortschritt zurücksetzen?")) {
     resetGameCompletely();
   }
+}
+if (new URLSearchParams(location.search).get('neu') === '1') {
+  localStorage.removeItem('silben_stars');
+  localStorage.removeItem('silben_crystals');
+  localStorage.removeItem('silben_unlocked');
+  gameState.stars = 0; gameState.crystals = 0; gameState.unlockedLevel = 1;
+  updateHUD(); updateMapUI();
 }
 initStarfield();
 </script>
