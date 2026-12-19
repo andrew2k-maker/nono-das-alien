@@ -450,6 +450,19 @@ header {
 .timer-bar{height:100%;background:linear-gradient(90deg,#00e676,#ffeb3b);width:100%;transition:width .25s linear}
 .timer-bar.low{background:linear-gradient(90deg,#ff1744,#ff9100)}
 .screen-shake{animation:hitShake .5s}
+
+.map-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map-nono{position:absolute;width:66px;margin-left:-33px;margin-top:-58px;z-index:6;pointer-events:none;transition:left 1.7s ease-in-out,top 1.7s ease-in-out;text-align:center}
+#map-nono svg{width:62px;height:62px;overflow:visible}
+.map-nono-inner{animation:hop 1s ease-in-out infinite}
+#map-nono.walking .map-nono-inner{animation:hop .32s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-17px) scale(.96,1.05)}60%{transform:translateY(0) scale(1.07,.9)}}
+.map-nono-label{background:#ffeb3b;color:#263238;font-weight:bold;font-size:13px;border-radius:12px;padding:2px 7px;display:inline-block;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.planet-node{transition:transform .45s}
+.planet-node.selected{transform:scale(1.4);z-index:7;box-shadow:0 0 0 6px #ffeb3b,0 0 34px #ffeb3b}
+#map-screen{transition:transform .5s,opacity .5s}
+#map-screen.zooming{transform:scale(1.18);opacity:.55}
+.fighter-label{font-size:15px;font-weight:bold;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 8px;display:inline-block;margin-top:2px}
 </style>
 </head>
 <body>
@@ -494,6 +507,10 @@ header {
   <div id="map-screen" class="screen">
     <h2 style="margin-bottom: 20px; font-size: 26px; color: #00e676;">Wähle ein Level! 🔧 Baue Nonos Rakete!</h2>
     <div style="position: relative; width: 100%; height: 500px;" id="planet-container">
+      <svg class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline points="24,90 76,76 31,63 79,50 34,38 76,26 31,15 72,7" fill="none" stroke="#ffeb3b" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linecap="round" opacity="0.85"/>
+      </svg>
+      <div id="map-nono"><div class="map-nono-inner" id="map-nono-inner"></div><div class="map-nono-label">👈 Das bist du: Nono!</div></div>
       <div class="planet-node" id="p1" onclick="startLevel(1)">🧰<br>1</div>
       <div class="planet-node locked" id="p2" onclick="startLevel(2)">2<br>🔒</div>
       <div class="planet-node locked" id="p3" onclick="startLevel(3)">3<br>🔒</div>
@@ -771,6 +788,17 @@ function updateHUD() {
   localStorage.setItem('silben_unlocked', gameState.unlockedLevel);
 }
 
+const NODE_POS = [[24,90],[76,76],[31,63],[79,50],[34,38],[76,26],[31,15],[72,7]];
+let pendingWalkFrom = 0;
+function placeMapNono(level) {
+  const el = document.getElementById('map-nono');
+  const inner = document.getElementById('map-nono-inner');
+  if (!el || !inner) return;
+  if (!inner.innerHTML) inner.innerHTML = nonoSVG();
+  const pos = NODE_POS[Math.min(Math.max(level,1),8) - 1];
+  el.style.left = pos[0] + '%';
+  el.style.top = pos[1] + '%';
+}
 function updateMapUI() {
   const icons = ['🧰','📡','🪽','⛽','🤖','🗺️','🔋','🔴'];
   for (let i = 1; i <= 8; i++) {
@@ -783,6 +811,7 @@ function updateMapUI() {
       node.innerHTML = `${i}<br>🔒`;
     }
   }
+  if (!pendingWalkFrom) placeMapNono(Math.min(gameState.unlockedLevel, 8));
 }
 
 function goToMap(sayNext) {
@@ -794,6 +823,17 @@ function goToMap(sayNext) {
   document.getElementById('map-screen').classList.add('active');
   document.getElementById('main-header').style.display = 'flex';
   updateMapUI();
+  if (pendingWalkFrom) {
+    const from = pendingWalkFrom; pendingWalkFrom = 0;
+    const el = document.getElementById('map-nono');
+    placeMapNono(from);
+    setTimeout(() => {
+      if (el) el.classList.add('walking');
+      beep(700,0,.1); beep(900,.18,.1); beep(1100,.36,.14);
+      placeMapNono(from + 1);
+      setTimeout(() => { if (el) el.classList.remove('walking'); }, 1800);
+    }, 450);
+  }
   if (sayNext) speak("Wähle das nächste Level!");
 }
 
@@ -803,6 +843,21 @@ function startLevel(lvl) {
     speak("Dieses Teil ist noch gesperrt. Finde zuerst die anderen Teile!");
     return;
   }
+  if (!gameState._zoomed) {
+    gameState._zoomed = true;
+    const node = document.getElementById('p' + lvl);
+    const map = document.getElementById('map-screen');
+    if (node) node.classList.add('selected');
+    if (map) map.classList.add('zooming');
+    beep(600,0,.1); beep(900,.12,.12); beep(1300,.24,.16);
+    setTimeout(() => {
+      if (node) node.classList.remove('selected');
+      if (map) map.classList.remove('zooming');
+      startLevel(lvl);
+    }, 520);
+    return;
+  }
+  gameState._zoomed = false;
   gameState.currentLevel = lvl;
   gameState.currentTaskIndex = 0;
   gameState.levelDone = false;
@@ -1147,10 +1202,10 @@ function startBattleTimer() {
   }, 250);
 }
 const OPPONENTS = {
-  5: { icon: '🤖', energy: '⚡' },
-  6: { icon: '👾', energy: '💚' },
-  7: { icon: '🛸', energy: '⭐' },
-  8: { icon: '👑🤖', energy: '🔥' }
+  5: { icon: '🤖', energy: '⚡', name: 'Roboter' },
+  6: { icon: '👾', energy: '💚', name: 'Alien' },
+  7: { icon: '🛸', energy: '⭐', name: 'UFO-Pirat' },
+  8: { icon: '👑🤖', energy: '🔥', name: 'Roboter-König' }
 };
 function setupLevel5(data, area) {
   const opp = OPPONENTS[gameState.currentLevel];
@@ -1163,9 +1218,9 @@ function setupLevel5(data, area) {
       <span id="boss-hearts">${opp.energy.repeat(gameState.bossHearts)}${'⬛'.repeat(gameState.bossMaxHearts - gameState.bossHearts)}</span>
     </div>
     <div class="battle-scene" id="battle-scene">
-      <div class="fighter" id="hero-fighter">${nonoSVG()}</div>
+      <div class="fighter" id="hero-fighter">${nonoSVG()}<div class="fighter-label">Nono (du)</div></div>
       <div style="font-size:30px">⚔️</div>
-      <div class="fighter" id="foe-fighter">${opponentSVG(gameState.currentLevel)}</div>
+      <div class="fighter" id="foe-fighter">${opponentSVG(gameState.currentLevel)}<div class="fighter-label">${opp.name}</div></div>
     </div>
     <div id="boss-subtask" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;"></div>
   `;
@@ -1254,6 +1309,7 @@ function nextTaskOrMap() {
 
 function completeLevel() {
   gameState.levelDone = true;
+  if (gameState.currentLevel < 8) pendingWalkFrom = gameState.currentLevel;
   if (gameState.currentLevel < 8) {
     gameState.crystals = Math.max(gameState.crystals, gameState.currentLevel);
     if (gameState.unlockedLevel <= gameState.currentLevel) {
