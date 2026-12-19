@@ -566,6 +566,21 @@ header {
 .option-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #7986cb,0 4px 10px rgba(0,0,0,.4)}
 .mega-btn{box-shadow:0 7px 0 rgba(0,0,0,.35),0 12px 22px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6)}
 .mega-btn:active{transform:translateY(5px)}
+
+#galaxy{height:520px}
+.galaxy-planet{top:96px;width:300px;height:300px;margin-left:-150px;box-shadow:inset -58px -38px 86px rgba(0,0,0,.62),inset 30px 22px 60px rgba(255,255,255,.42),0 0 80px rgba(120,200,255,.55)}
+.galaxy-planet .surface{background-size:300px 300px;animation-duration:18s}
+.galaxy-planet .clouds{position:absolute;inset:0;background-repeat:repeat-x;background-size:300px 300px;animation:planetSpin 11s linear infinite reverse;opacity:.75}
+.galaxy-planet .shade{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),transparent 42%),radial-gradient(circle at 78% 82%,rgba(0,0,0,.55),transparent 55%)}
+.galaxy-ring{top:238px;width:430px;margin-left:-215px}
+.galaxy-nono{top:6px}
+.station-node{position:absolute;z-index:6;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:4px solid #fff;background:linear-gradient(180deg,#fff,#cfd8ff);box-shadow:0 6px 0 #7986cb,0 10px 18px rgba(0,0,0,.5);font-size:26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.station-node small{font-size:13px;font-weight:bold;color:#263238}
+.station-node.done{background:linear-gradient(180deg,#a5d6a7,#43a047);box-shadow:0 6px 0 #1b5e20,0 10px 18px rgba(0,0,0,.5)}
+.station-node.now{background:linear-gradient(180deg,#fff59d,#fdd835);box-shadow:0 6px 0 #f9a825,0 0 26px #ffeb3b;animation:bounce .55s alternate infinite}
+.station-node.locked{filter:grayscale(1);opacity:.65}
+.station-path{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.galaxy-name{top:412px}.galaxy-sub{top:448px}
 </style>
 </head>
 <body>
@@ -906,56 +921,69 @@ function placeMapNono(level) {
   el.style.top = pos[1] + '%';
 }
 const PLANETS = [
-  { name: 'Erde', sub: 'Level 1 · Werkzeugkasten', c1: '#29b6f6', c2: '#1565c0', land: '#43a047', ring: false, bg: 'linear-gradient(180deg,#0d2b5c,#123a7a 55%,#0a1e42)' },
-  { name: 'Grüner Planet', sub: 'Level 2 · Antenne', c1: '#66bb6a', c2: '#1b5e20', land: '#aed581', ring: false, bg: 'linear-gradient(180deg,#0c3524,#14532d 55%,#071f16)' },
-  { name: 'Sandplanet', sub: 'Level 3 · Flügel', c1: '#ffca28', c2: '#e65100', land: '#ffe082', ring: true, bg: 'linear-gradient(180deg,#4a2408,#7a3a10 55%,#2a1404)' },
-  { name: 'Mars', sub: 'Level 4 · Treibstoff – Rakete fertig!', c1: '#ff7043', c2: '#bf360c', land: '#ffab91', ring: false, bg: 'linear-gradient(180deg,#3d0f08,#6d1b0c 55%,#200804)' },
-  { name: 'Roboter-Planet', sub: 'Level 5 · Kampf gegen den Roboter', c1: '#90a4ae', c2: '#37474f', land: '#cfd8dc', ring: true, bg: 'linear-gradient(180deg,#1c2733,#2e3d4d 55%,#0e151d)' },
-  { name: 'Lila Planet', sub: 'Level 6 · Kampf gegen das Alien', c1: '#ba68c8', c2: '#4a148c', land: '#e1bee7', ring: false, bg: 'linear-gradient(180deg,#2a0a4a,#47126e 55%,#16052a)' },
-  { name: 'Eisplanet', sub: 'Level 7 · Kampf gegen den UFO-Piraten', c1: '#b3e5fc', c2: '#0277bd', land: '#ffffff', ring: true, bg: 'linear-gradient(180deg,#07304d,#0b4a73 55%,#041c2e)' },
-  { name: 'Nonos Heimat', sub: 'Level 8 · Roboter-König', c1: '#ffd54f', c2: '#f57f17', land: '#fff59d', ring: true, bg: 'linear-gradient(180deg,#3a2a05,#5d430a 55%,#201703)' }
+  { name: '🌍 Erde', sub: 'Baue Nonos Rakete an 4 Stationen!', levels: [1,2,3,4],
+    labels: ['🧰 Werkzeug','📡 Antenne','🪽 Flügel','⛽ Treibstoff'],
+    c1: '#4fc3f7', c2: '#0d47a1', land: '#43a047', ring: false,
+    bg: 'linear-gradient(180deg,#0d2b5c,#123a7a 55%,#0a1e42)' },
+  { name: '🔴 Mars', sub: 'Kampf-Planet: Roboter und Alien!', levels: [5,6],
+    labels: ['🤖 Roboter','👾 Alien'],
+    c1: '#ff8a65', c2: '#bf360c', land: '#d84315', ring: false,
+    bg: 'linear-gradient(180deg,#3d0f08,#6d1b0c 55%,#200804)' },
+  { name: '🪐 Eisplanet', sub: 'Endkampf: Pirat und Roboter-König!', levels: [7,8],
+    labels: ['🛸 Pirat','👑 König'],
+    c1: '#b3e5fc', c2: '#0277bd', land: '#e1f5fe', ring: true,
+    bg: 'linear-gradient(180deg,#07304d,#0b4a73 55%,#041c2e)' }
 ];
-let galaxyView = 1;
+let galaxyView = 0;
+function planetOfLevel(lvl) { return PLANETS.findIndex(pl => pl.levels.includes(lvl)); }
 function planetSurface(pl) {
-  return 'radial-gradient(circle at 30% 35%, ' + pl.land + ' 0 34px, transparent 35px),' +
-         'radial-gradient(circle at 68% 58%, ' + pl.land + ' 0 46px, transparent 47px),' +
-         'radial-gradient(circle at 48% 82%, ' + pl.land + ' 0 28px, transparent 29px),' +
-         'radial-gradient(circle at 86% 24%, ' + pl.land + ' 0 22px, transparent 23px)';
+  return 'radial-gradient(circle at 26% 34%, ' + pl.land + ' 0 44px, transparent 45px),' +
+         'radial-gradient(circle at 66% 56%, ' + pl.land + ' 0 58px, transparent 59px),' +
+         'radial-gradient(circle at 44% 84%, ' + pl.land + ' 0 36px, transparent 37px),' +
+         'radial-gradient(circle at 88% 22%, ' + pl.land + ' 0 28px, transparent 29px),' +
+         'radial-gradient(circle at 8% 72%, ' + pl.land + ' 0 30px, transparent 31px)';
+}
+function planetClouds() {
+  return 'radial-gradient(ellipse 74px 20px at 30% 26%, rgba(255,255,255,.95), transparent 70%),' +
+         'radial-gradient(ellipse 96px 24px at 72% 48%, rgba(255,255,255,.85), transparent 70%),' +
+         'radial-gradient(ellipse 64px 18px at 46% 74%, rgba(255,255,255,.9), transparent 70%)';
 }
 function renderGalaxy() {
   const g = document.getElementById('galaxy');
   if (!g) return;
-  galaxyView = Math.min(Math.max(galaxyView, 1), 8);
-  const pl = PLANETS[galaxyView - 1];
-  const unlocked = galaxyView <= gameState.unlockedLevel;
-  const done = galaxyView < gameState.unlockedLevel || galaxyView <= gameState.crystals;
+  galaxyView = Math.min(Math.max(galaxyView, 0), PLANETS.length - 1);
+  const pl = PLANETS[galaxyView];
+  const planetUnlocked = pl.levels[0] <= gameState.unlockedLevel;
   document.body.style.background = pl.bg;
-  const stations = [0,1,2,3,4].map(i => {
-    const ang = Math.PI * (0.12 + i * 0.19);
-    const x = 50 + Math.cos(ang) * 40, y = 62 - Math.sin(ang) * 52;
-    const cls = done ? 'done' : (unlocked && i === 2 ? 'now' : '');
-    const icon = done ? '⭐' : (i === 4 ? '🚀' : '•');
-    return '<div class="station-dot ' + cls + '" style="left:calc(' + x + '% - 17px);top:' + y + '%">' + icon + '</div>';
+  const pos = [[24,58],[42,34],[62,30],[80,54],[34,72],[68,70]];
+  const pts = pl.levels.map((lvl,i) => pos[i][0] + ',' + pos[i][1]).join(' ');
+  const stations = pl.levels.map((lvl,i) => {
+    const done = lvl < gameState.unlockedLevel || lvl <= gameState.crystals;
+    const now = lvl === gameState.unlockedLevel;
+    const cls = done ? 'done' : now ? 'now' : 'locked';
+    const icon = pl.labels[i].split(' ')[0];
+    const label = pl.labels[i].split(' ').slice(1).join(' ');
+    return '<button class="station-node ' + cls + '" style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%" onclick="stationTap(' + lvl + ')">' +
+      (done ? '⭐' : now ? icon : '🔒') + '<small>' + lvl + ' ' + label + '</small></button>';
   }).join('');
   const rocketReady = gameState.unlockedLevel > 4 || gameState.crystals >= 4;
   g.innerHTML =
-    '<div class="galaxy-planet" id="galaxy-planet" style="background:radial-gradient(circle at 34% 30%, ' + pl.c1 + ', ' + pl.c2 + ' 72%)">' +
-      '<div class="surface" style="background-image:' + planetSurface(pl) + '"></div></div>' +
+    '<svg class="station-path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="#ffeb3b" stroke-width="1.4" stroke-dasharray="3 2.4" stroke-linecap="round" opacity="0.9"/></svg>' +
+    '<div class="galaxy-planet" style="background:radial-gradient(circle at 34% 30%, ' + pl.c1 + ', ' + pl.c2 + ' 74%)">' +
+      '<div class="surface" style="background-image:' + planetSurface(pl) + '"></div>' +
+      '<div class="clouds" style="background-image:' + planetClouds() + '"></div>' +
+      '<div class="shade"></div></div>' +
     (pl.ring ? '<div class="galaxy-ring"></div>' : '') +
     stations +
     '<div class="galaxy-nono"><div class="hopwrap">' + nonoSVG() + '</div></div>' +
-    (galaxyView === 1 || rocketReady ? '<div class="galaxy-rocket">🚀</div><div class="galaxy-parts" id="galaxy-parts"></div>' : '') +
+    (galaxyView === 0 || rocketReady ? '<div class="galaxy-rocket">🚀</div><div class="galaxy-parts" id="galaxy-parts"></div>' : '') +
     '<button class="galaxy-arrow" style="left:4px" onclick="galaxyMove(-1)">◀</button>' +
     '<button class="galaxy-arrow" style="right:4px" onclick="galaxyMove(1)">▶</button>' +
-    '<div class="galaxy-name">' + (unlocked ? '' : '🔒 ') + pl.name + '</div>' +
-    '<div class="galaxy-sub">' + pl.sub + (unlocked ? ' · Tippe auf den Planeten!' : '') + '</div>';
+    '<div class="galaxy-name">' + (planetUnlocked ? '' : '🔒 ') + pl.name + '</div>' +
+    '<div class="galaxy-sub">' + pl.sub + '</div>';
   const gp = document.getElementById('galaxy-parts');
   const row = document.getElementById('parts-row');
   if (gp && row) gp.appendChild(row);
-  document.getElementById('galaxy-planet').onclick = () => {
-    if (unlocked) startLevel(galaxyView);
-    else speak("Dieses Level ist noch verschlossen. Schaffe zuerst das Level davor!");
-  };
   let touchX = null;
   g.ontouchstart = e => { touchX = e.touches[0].clientX; };
   g.ontouchend = e => {
@@ -965,8 +993,12 @@ function renderGalaxy() {
     touchX = null;
   };
 }
+function stationTap(lvl) {
+  if (lvl <= gameState.unlockedLevel) startLevel(lvl);
+  else speak("Dieses Level ist noch verschlossen. Schaffe zuerst das Level davor!");
+}
 function galaxyMove(dir) {
-  const next = Math.min(Math.max(galaxyView + dir, 1), 8);
+  const next = Math.min(Math.max(galaxyView + dir, 0), PLANETS.length - 1);
   if (next === galaxyView) return;
   galaxyView = next;
   beep(700, 0, .08); beep(950, .09, .1);
@@ -1002,7 +1034,7 @@ function updateMapUI() {
       node.innerHTML = `${i}<br>🔒`;
     }
   }
-  if (!pendingWalkFrom) { galaxyView = Math.min(gameState.unlockedLevel, 8); }
+  if (!pendingWalkFrom) { galaxyView = planetOfLevel(Math.min(gameState.unlockedLevel, 8)); }
   renderGalaxy();
 }
 
@@ -1018,8 +1050,8 @@ function goToMap(sayNext) {
   if (pendingWalkFrom) {
     const from = pendingWalkFrom; pendingWalkFrom = 0;
     const el = document.getElementById('map-nono');
-    galaxyView = Math.min(from + 1, 8);
-    if (from >= 4) rocketFlight();
+    galaxyView = planetOfLevel(Math.min(from + 1, 8));
+    if (from === 4 || from === 6) rocketFlight();
     renderGalaxy();
     setTimeout(() => {
       if (el) el.classList.add('walking');
@@ -1054,7 +1086,7 @@ function startLevel(lvl) {
   }
   gameState._zoomed = false;
   gameState.currentLevel = lvl;
-  document.body.style.background = PLANETS[lvl - 1].bg;
+  document.body.style.background = PLANETS[planetOfLevel(lvl)].bg;
   gameState.currentTaskIndex = 0;
   gameState.levelDone = false;
   gameState.bossMaxHearts = {5:4, 6:6, 7:8, 8:10}[lvl] || 6;
