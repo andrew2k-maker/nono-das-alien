@@ -974,10 +974,15 @@ function setupLevel1(data, area) {
   `;
 
   const grid = document.getElementById('options-grid');
+  // Vier verschiedene Werkzeuge auf den Buttons: das gesuchte nur bei der richtigen Silbe
+  const toolIdx = gameState.currentTaskIndex % TOOLS.length;
+  const otherTools = TOOLS.filter((t,i) => i !== toolIdx).sort(() => 0.5 - Math.random());
+  let otherPos = 0;
   options.forEach(syl => {
     const btn = document.createElement('button');
     btn.className = 'option-btn';
-    btn.innerHTML = '<span class="opt-icon">' + tool.icon + '</span>' + syl;
+    const btnTool = syl === targetSyllable ? tool : otherTools[otherPos++];
+    btn.innerHTML = '<span class="opt-icon">' + btnTool.icon + '</span>' + syl;
     btn.onclick = () => {
       speak(syl, 0.7);
       if (syl === targetSyllable) {
