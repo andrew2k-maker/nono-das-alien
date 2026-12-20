@@ -2143,6 +2143,9 @@ if (new URLSearchParams(location.search).get('neu') === '1') {
   localStorage.removeItem('silben_unlocked');
   gameState.stars = 0; gameState.crystals = 0; gameState.unlockedLevel = 1;
   updateHUD(); updateMapUI();
+  const startUrl = new URL(location.href);
+  startUrl.searchParams.delete('neu');
+  history.replaceState(history.state, '', startUrl.pathname + startUrl.search + startUrl.hash);
 }
 
 document.addEventListener('pointerdown', e => {
